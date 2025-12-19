@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <title>Milash Studio - Косметология</title>
+</head>
+<body>
+<header class="container header-container">
+    <div class="logo-container">
+        <a class="logo" href="{% url 'index' %}"><img src="{% static 'images/logo.png' %}" width="300" height="150" alt="Логотип"></a>
+    </div>
+    <div class="contact-container">
+        <a class="nom" href="tel:89603683110">+7 (960) 368-31-10</a>
+        <div class="social-icons">
+            <a class="vk" href="https://vk.me/aangeel_lina"><img src="{% static 'images/vk-1.svg' %}" width="25" height="25"></a>
+            <a class="tg" href="https://web.telegram.org/k/#@Aangelenz"><img src="{% static 'images/telegram-1.svg' %}" width="25" height="25"></a>
+            <a class="in" href="https://www.instagram.com/your_instagram_account"><img src="{% static 'images/insta.svg' %}" width="25" height="25"></a>
+        </div>
+    </div>
+    
+    <div class="header-corner">
+    {% if user.is_authenticated %}
+        
+        {% if user.is_staff %}
+            <a href="/admin/" class="corner-btn admin-btn">Админ-панель</a>
+        {% endif %}
+
+        <a href="{% url 'profile' %}" class="corner-btn">Личный кабинет</a>
+
+    {% else %}
+        <a href="{% url 'login' %}" class="corner-btn">Войти</a>
+    {% endif %}
+</div>
+</header>
+
+<nav class="nav">
+    <a class="nav-link" href="{% url 'index' %}">ГЛАВНАЯ СТРАНИЦА</a>
+    <div class="dropdown">
+        <a class="nav-link" href="#">УСЛУГИ И ПРАЙС</a>
+        <div class="dropdown-content">
+            <a href="{% url 'maik' %}">Макияж и брови</a><br>
+            <a href="{% url 'parik' %}">Парикмахерский зал</a><br>
+            <a href="{% url 'nogt' %}">Ногтевой сервис</a><br>
+            <a href="{% url 'resn' %}">Эстетика ресниц</a><br>
+            <a href="{% url 'kosmet' %}">Эстетическая и медицинская косметология</a><br>
+            <a href="{% url 'spa' %}">SPA и массаж</a><br>
+        </div>
+    </div>
+    <a class="nav-link" href="{% url 'mi' %}">О НАС</a>
+    <a class="nav-link" href="{% url 'konta' %}">КОНТАКТЫ</a>
+    <a class="nav-link zapisatsya" href="javascript:void(0);" onclick="openModal()">ЗАПИСАТЬСЯ</a>
+</nav>
+
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+    <span class="close" onclick="closeModal()">×</span>
+    <h2>ЗАПИСЬ</h2>
+    {% if user.is_authenticated %}
+    <form method="POST" action="{% url 'make_appointment' %}">
+        {% csrf_token %}
+        <input type="text" id="fio" name="fio" required placeholder="ФИО"><br><br>
+        <input type="tel" id="number" name="number" required placeholder="Номер телефона"><br><br>
+        <label for="procedure">Выберите услугу:</label><br><br>
+        <select id="procedure" name="service" required>
+            <option value="">Выберите услугу</option>
+            {% for service in services %}
+                <option value="{{ service.id }}">{{ service.title }} — {{ service.price }}₽</option>
+            {% endfor %}
+        </select><br><br>
+        <textarea name="comment" rows="5" cols="40" placeholder="Комментарий"></textarea><br><br>
+        <button class="nav-link zapisatsya" type="submit">Отправить</button>
+    </form>
+    {% else %}
+        <p>Чтобы записаться, нужно <a href="{% url 'login' %}">войти</a> в аккаунт.</p>
+    {% endif %}
+</div>
+
+<main>
+    <div class="iui">
+        <div><h1>У нас Вы можете сделать:</h1></div>
+        {% for service in services %}
+        <div class="price-item">
+            {% if service.image %}
+            <img src="{{ service.image.url }}" alt="{{ service.title }}" width="300" height="300">
+            {% endif %}
+            <div class="details">
+                <h3>{{ service.title }}</h3>
+                <p class="price">{{ service.price }}₽</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+<footer>
+    <div class="footer-container">
+        <div class="map">
+            <iframe src="https://yandex.ru/map-widget/v1/?ll=48.386497%2C54.348774&z=18.25" width="400" height="225" frameborder="1" allowfullscreen="true"></iframe>
+        </div>
+        <div class="loga">
+            <a class="loga" href="{% url 'index' %}"><img src="{% static 'images/logo.png' %}" width="300" height="150" alt="Логотип"></a>
+        </div>
+        <div class="contacts">
+            <p>Адрес: <a href="https://yandex.ru/maps/-/CDqHJJYT">г.Ульяновск ул.Северный Венец,32</a></p>
+            <p>Телефон: <a href="tel:89603683110">+7 (960) 368-31-10</a></p>
+            <p>Email: <a href="mailto:lina.bezrukov@icloud.com">lina.bezrukov@icloud.com</a></p>
+        </div>
+        <div class="author-link">
+            <a href="https://vk.me/aangeel_lina">Написать автору</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+function openModal() {
+    document.getElementById("modal").style.display = "block";
+    document.getElementById("overlay").style.display = "block";
+}
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+    document.getElementById("overlay").style.display = "none";
+}
+</script>
+</body>
+</html>

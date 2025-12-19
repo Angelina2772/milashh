@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <title>Milash Studio - О нас</title>
+</head>
+<body>
+<header class="container header-container">
+    <div class="contact-container">
+        <div class="social-icons">
+            <a href="#"><img src="{% static 'images/vk-1.svg' %}" width="25"></a>
+            <a href="#"><img src="{% static 'images/telegram-1.svg' %}" width="25"></a>
+            <a href="#"><img src="{% static 'images/insta.svg' %}" width="25"></a>
+        </div>
+    </div>
+
+    <div class="logo-container">
+        <a href="{% url 'index' %}">
+            <img src="{% static 'images/logo.png' %}" width="300" height="150" alt="Логотип">
+        </a>
+    </div>
+
+    
+    <div class="header-corner">
+    {% if user.is_authenticated %}
+        
+        {% if user.is_staff %}
+            <a href="/admin/" class="corner-btn admin-btn">Админ-панель</a>
+        {% endif %}
+
+        <a href="{% url 'profile' %}" class="corner-btn">Личный кабинет</a>
+
+    {% else %}
+        <a href="{% url 'login' %}" class="corner-btn">Войти</a>
+    {% endif %}
+</div>
+</header>
+
+<nav class="nav">
+   <a class="nav-link" href="{% url 'index' %}">ГЛАВНАЯ СТРАНИЦА</a>
+    <div class="dropdown">
+        <a class="nav-link" href="#" id="services">УСЛУГИ И ПРАЙС</a>
+        <div class="dropdown-content">
+            <a href="{% url 'services_page' 'makeup' %}">Макияж и брови</a><br>
+            <a href="{% url 'services_page' 'parik' %}">Парикмахерский зал</a><br>
+            <a href="{% url 'services_page' 'nogt' %}">Ногтевой сервис</a><br>
+            <a href="{% url 'services_page' 'resn' %}">Эстетика ресниц</a><br>
+            <a href="{% url 'services_page' 'kosmet' %}">Эстетическая и медицинская косметология</a><br>
+            <a href="{% url 'services_page' 'spa' %}">SPA и массаж</a><br>
+        </div>
+    </div>    
+    <a class="nav-link" href="{% url 'mi' %}">О НАС</a>
+    <a class="nav-link" href="{% url 'konta' %}">КОНТАКТЫ</a>
+     <a class="nav-link zapisatsya" href="javascript:void(0);" onclick="openModal()">ЗАПИСАТЬСЯ</a>
+</nav>
+
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+    <span class="close" onclick="closeModal()">×</span>
+    <h2>ЗАПИСЬ</h2>
+
+    {% if user.is_authenticated %}
+    <form method="POST" action="{% url 'make_appointment' %}">
+        {% csrf_token %}
+        <label>ФИО:</label><br>
+        <input type="text" name="fio" required placeholder="ФИО"><br><br>
+
+        <label>Номер телефона:</label><br>
+        <input type="tel" name="number" required placeholder="Номер телефона"><br><br>
+
+        <label>Выберите услугу:</label><br>
+        <select name="service" required>
+            <option value="">Выберите услугу</option>
+            {% for service in all_services %}
+                <option value="{{ service.id }}">{{ service.title }} — {{ service.price }}₽</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Дата:</label><br>
+        <input type="date" name="appointment_date" required><br><br>
+
+        <label>Время:</label><br>
+        <input type="time" name="appointment_time" required><br><br>
+
+        <label>Комментарий:</label><br>
+        <textarea name="comment" rows="5" cols="40" placeholder="Комментарий"></textarea><br><br>
+
+        <button class="nav-link zapisatsya" type="submit">Отправить</button>
+    </form>
+    {% else %}
+        <p>Чтобы записаться, нужно <a href="{% url 'login' %}">войти</a> в аккаунт.</p>
+    {% endif %}
+</div>
+
+<main>
+    <section class="section-container">
+        <div class="atext">
+            <h5>О нас</h5>
+            <h2>Салон Milash — уютный уголок красоты</h2>
+            <p>Комплексный уход за собой — это не просто прихоть или дань моде: внешний вид определяет отношение к человеку...</p>
+
+            <h2>Полный комплекс профильных услуг</h2>
+            <p>Обладающие высокой квалификацией мастера салона красоты Milash возьмут на себя все задачи...</p>
+
+            <h2>Отдыхайте телом и душой</h2>
+            <p>Высокий уровень услуг и великолепный результат гарантированы за счёт использования профессиональных средств...</p>
+
+            <h2>Почему мы?</h2>
+            <p>Milash отличают:</p>
+            <ul class="about-us__ul">
+                <li class="about-us__list-item">адекватная ценовая политика;</li>
+                <li class="about-us__list-item">широкий ассортимент услуг;</li>
+                <li class="about-us__list-item">уютная атмосфера.</li>
+            </ul>
+        </div>
+
+        <!-- Слайдер -->
+       <div class="slider-container"> <div class="slider"> {% for i in "345678"|make_list %} <div class="slide"> <img src="{% static 'images/'|add:i|add:'.jpg' %}" width="400" height="500" alt="Слайд {{ i }}"> </div> {% endfor %} </div> <button class="slider-btn prev-btn">&lt;</button> <button class="slider-btn next-btn">&gt;</button> </div> </section> </main>
+
+<footer>
+    <div class="footer-container">
+        <div class="map">
+            <iframe src="https://yandex.ru/map-widget/v1/?ll=48.386497%2C54.348774&z=18.25" width="400" height="225" frameborder="1" allowfullscreen></iframe>
+        </div>
+        <div class="loga">
+            <a class="loga" href="{% url 'index' %}"><img src="{% static 'images/logo.png' %}" width="300" height="150" alt="Логотип"></a>
+        </div>
+        <div class="contacts">
+            <p>Адрес: г. Ульяновск, ул. Северный Венец, 32</p>
+            <p>Телефон: +7 (960) 368-31-10</p>
+            <p>Email: lina.bezrukov@icloud.com</p>
+        </div>
+        <div class="author-link">
+            <a href="https://vk.me/aangeel_lina">Поддержка</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+function openModal() {
+    document.getElementById("modal").style.display = "block";
+    document.getElementById("overlay").style.display = "block";
+}
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+    document.getElementById("overlay").style.display = "none";
+}
+
+// Слайдер
+const slides = document.querySelectorAll('.slide');
+let currentIndex = 0;
+function showSlide(index) {
+    slides.forEach((slide, i) => slide.style.display = i === index ? 'block' : 'none');
+}
+showSlide(currentIndex);
+document.querySelector('.prev-btn').addEventListener('click', () => {
+    currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+    showSlide(currentIndex);
+});
+document.querySelector('.next-btn').addEventListener('click', () => {
+    currentIndex = (currentIndex + 1) % slides.length;
+    showSlide(currentIndex);
+});
+</script>
+</body>
+</html>

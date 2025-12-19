@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет — Milash Studio</title>
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+    <style>
+        main.container { max-width: 1100px; margin: 30px auto; padding: 0 15px; }
+        h1, h2 { color:rgb(218, 42, 194); }
+        .appointments { margin-top: 30px; }
+        .appointments-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .appointment-card { background: #fff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); padding: 15px; transition: transform 0.2s ease, box-shadow 0.2s ease; position: relative; }
+        .appointment-card:hover { transform: translateY(-5px); box-shadow: 0 8px 12px rgba(0,0,0,0.15); }
+        .appointment-card h3 { margin-top: 0; }
+        .appointment-card p { margin: 5px 0; }
+        .appointment-card .status { font-weight: bold; color:rgb(215, 50, 152); }
+        .cancel-btn { position: absolute; top: 10px; right: 10px; background:rgb(218, 53, 174); color: #fff; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; text-decoration: none; }
+        .cancel-btn:hover { background:rgb(228, 64, 193); }
+    </style>
+</head>
+<body>
+
+<header class="container header-container">
+    <div class="contact-container">
+        <div class="social-icons">
+            <a href="#"><img src="{% static 'images/vk-1.svg' %}" width="25"></a>
+            <a href="#"><img src="{% static 'images/telegram-1.svg' %}" width="25"></a>
+            <a href="#"><img src="{% static 'images/insta.svg' %}" width="25"></a>
+        </div>
+    </div>
+
+    <div class="logo-container">
+        <a href="{% url 'index' %}">
+            <img src="{% static 'images/logo.png' %}" width="300" height="150" alt="Логотип">
+        </a>
+    </div>
+
+  <div class="nav-links">
+    {% if user.is_staff %}
+        <a href="/admin/" class="corner-btn admin-btn">Админ-панель</a>
+    {% endif %}
+
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="corner-btn">Выйти</button>
+    </form>
+</div>
+
+
+</header>
+
+<nav class="nav">
+    <a class="nav-link" href="{% url 'index' %}">ГЛАВНАЯ СТРАНИЦА</a>
+    <div class="dropdown">
+        <a class="nav-link" href="#">УСЛУГИ И ПРАЙС</a>
+        <div class="dropdown-content">
+            <a href="{% url 'services_page' slug='makeup' %}">Макияж и брови</a><br>
+            <a href="{% url 'services_page' slug='parik' %}">Парикмахерский зал</a><br>
+            <a href="{% url 'services_page' slug='nogt' %}">Ногтевой сервис</a><br>
+            <a href="{% url 'services_page' slug='resn' %}">Эстетика ресниц</a><br>
+            <a href="{% url 'services_page' slug='kosmet' %}">Эстетическая и медицинская косметология</a><br>
+            <a href="{% url 'services_page' slug='spa' %}">SPA и массаж</a><br>
+        </div>
+    </div>    
+    <a class="nav-link" href="{% url 'mi' %}">О НАС</a>    
+    <a class="nav-link" href="{% url 'konta' %}">КОНТАКТЫ</a> 
+    <a class="nav-link zapisatsya" href="javascript:void(0);" onclick="openModal()">ЗАПИСАТЬСЯ</a>
+</nav>
+
+<!-- Модальное окно записи -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+    <span class="close" onclick="closeModal()">×</span>
+    <h2>ЗАПИСЬ</h2>
+    {% if user.is_authenticated %}
+    <form method="POST" action="{% url 'make_appointment' %}">
+        {% csrf_token %}
+        <label>ФИО:</label><br>
+        <input type="text" name="fio" required placeholder="ФИО"><br><br>
+
+        <label>Номер телефона:</label><br>
+        <input type="tel" name="number" required placeholder="Номер телефона"><br><br>
+
+        <label>Выберите услугу:</label><br>
+        <select name="service" required>
+            <option value="">Выберите услугу</option>
+            {% for service in all_services %}
+                <option value="{{ service.id }}">{{ service.title }} — {{ service.price }}₽</option>
+            {% endfor %}
+        </select><br><br>
+
+        <label>Дата:</label><br>
+        <input type="date" name="appointment_date" required><br><br>
+
+        <label>Время:</label><br>
+        <input type="time" name="appointment_time" required><br><br>
+
+        <label>Комментарий:</label><br>
+        <textarea name="comment" rows="5" cols="40" placeholder="Комментарий"></textarea><br><br>
+
+        <button class="nav-link zapisatsya" type="submit">Отправить</button>
+    </form>
+    {% else %}
+        <p>Чтобы записаться, нужно <a href="{% url 'login' %}">войти</a> в аккаунт.</p>
+    {% endif %}
+</div>
+<main class="container">
+    <!-- Центрированное приветствие -->
+    <h1 style="text-align: center; color:rgb(227, 75, 184); margin-bottom: 40px;">
+        Добро пожаловать, {{ user.username }}!
+    </h1>
+<div>
+    <!-- Блок записей -->
+    <section class="appointments">
+        <h2 style="text-align: center; color:rgb(200, 47, 164); margin-bottom: 20px;">Ваши записи</h2>
+        {% if appointments %}
+        <div class="appointments-list" style="
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 20px; 
+            justify-content: center;">
+            {% for appointment in appointments %}
+            <div class="appointment-card" style="
+                background: #fff; 
+                border-radius: 12px; 
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+                padding: 20px; 
+                width: 250px; 
+                transition: transform 0.2s ease, box-shadow 0.2s ease;">
+                <h3>{{ appointment.service.title }}</h3>
+                <p>Дата: {{ appointment.appointment_date }}</p>
+                <p>Время: {{ appointment.appointment_time }}</p>
+                {% if appointment.comment %}
+                <p>Комментарий: {{ appointment.comment }}</p>
+                {% endif %}
+                <p class="status" style="color:rgb(0, 0, 0); font-weight: bold;">Статус: {{ appointment.get_status_display }}</p>
+                
+                <!-- Кнопка отмены -->
+                {% if appointment.status != 'cancelled' %}
+                <form method="POST" action="{% url 'cancel_appointment' appointment.id %}">
+                    {% csrf_token %}
+                    <button type="submit" style="
+                        background:rgb(197, 0, 66); 
+                        color: #fff; 
+                        border: none; 
+                        border-radius: 6px; 
+                        padding: 5px 10px; 
+                        cursor: pointer;
+                        margin-top: 10px;">
+                        Отменить запись
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center;">У вас пока нет записей.</p>
+        {% endif %}
+    </div>
+    </section>
+</main>
+
+
+<footer>
+    <div class="footer-container">
+        <div class="map">
+            <iframe src="https://yandex.ru/map-widget/v1/?ll=48.386497%2C54.348774&z=18.25" width="400" height="225" frameborder="1" allowfullscreen></iframe>
+        </div>
+        <div class="loga">
+            <a href="{% url 'index' %}"><img src="{% static 'images/logo.png' %}" width="300" height="150" alt="Логотип"></a>
+        </div>
+        <div class="contacts">
+            <p>Адрес: г. Ульяновск, ул. Северный Венец, 32</p>
+            <p>Телефон: +7 (960) 368-31-10</p>
+            <p>Email: lina.bezrukov@icloud.com</p>
+        </div>
+        <div class="author-link">
+            <a href="https://vk.me/aangeel_lina">Поддержка</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+function openModal() {
+    document.getElementById("modal").style.display = "block";
+    document.getElementById("overlay").style.display = "block";
+}
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+    document.getElementById("overlay").style.display = "none";
+}
+</script>
+
+</body>
+</html>
